@@ -1,0 +1,26 @@
+name: Verify Branch Flow
+
+on:
+  pull_request:
+    branches: [main, develop]
+  create: # Triggers when a new branch is created
+
+jobs:
+  check-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce Merge and Branching Rules
+        run: |
+          # 1. Enforce: main can only be merged from develop
+          if [[ "${{ github.base_ref }}" == "main" && "${{ github.head_ref }}" != "develop" ]]; then
+            echo "ERROR: You can only merge into 'main' from the 'develop' branch."
+            exit 1
+          fi
+
+          # 2. Enforce: PRs to develop should come from feature branches (not main)
+          if [[ "${{ github.base_ref }}" == "develop" && "${{ github.head_ref }}" == "main" ]]; then
+            echo "ERROR: Do not merge 'main' back into 'develop'."
+            exit 1
+          fi
+          
+          echo "Branching rules validated successfully."
